@@ -5,7 +5,8 @@ import { useAuth } from '../lib/auth'
 import { useCollection } from '../lib/store'
 import { newId } from '../lib/db'
 import { dataLonga, fmtHora, saudacao, todayIso } from '../lib/dates'
-import type { EventItem, MealPlanItem, Recipe, Task } from '../lib/types'
+import type { EventItem, MealPlanItem, Recipe, Task, Transaction, WorkItem, WorkoutSession, WorkoutTemplate } from '../lib/types'
+import { brl0 } from './financas/shared'
 
 export default function Home() {
   const { profile, signOut } = useAuth()
@@ -13,6 +14,10 @@ export default function Home() {
   const tasks = useCollection<Task>('tasks')
   const plan = useCollection<MealPlanItem>('meal_plan')
   const recipes = useCollection<Recipe>('recipes')
+  const sessions = useCollection<WorkoutSession>('workout_sessions')
+  const tpls = useCollection<WorkoutTemplate>('workout_templates')
+  const work = useCollection<WorkItem>('work_items')
+  const ts = useCollection<Transaction>('transactions')
   const [novo, setNovo] = useState('')
 
   const hoje = todayIso()
@@ -29,6 +34,12 @@ export default function Home() {
   const minhas = tasks.items.filter((t) => !t.feito || t.data === hoje)
   const abertas = minhas.filter((t) => !t.feito).length
 
+  const sessHoje = sessions.items.find((x) => x.data === hoje)
+  const treinoStatus = sessHoje?.concluido ? `Treino ${tpls.items.find((t) => t.id === sessHoje.template_id)?.nome ?? ''} feito ✓` : tpls.items.length ? 'Ver treino de hoje' : 'Monte sua divisão'
+  const prox = work.items.filter((w) => !w.feito && w.prazo && w.prazo >= hoje).sort((a, b) => (a.prazo! < b.prazo! ? -1 : 1))[0]
+  const mesAtual = hoje.slice(0, 7)
+  const balanco = ts.items.filter((t) => t.data.startsWith(mesAtual)).reduce((acc, t) => acc + (t.tipo === 'entrada' ? t.valor : -t.valor), 0)
+
   function addTask() {
     const t = novo.trim()
     if (!t) return
@@ -36,12 +47,13 @@ export default function Home() {
     setNovo('')
   }
 
-  const tiles: { to: string; nome: string; status: string; I: () => ReactNode; off?: boolean }[] = [
+  const tiles: { to: string; nome: string; status: string; I: () => ReactNode }[] = [
     { to: '/agenda', nome: 'Agenda', status: deHoje.length ? `${deHoje.length} ${deHoje.length === 1 ? 'compromisso' : 'compromissos'} hoje` : 'Dia livre', I: Icon.agenda },
     { to: '/comida', nome: 'Alimentação', status: nomeAlmoco ? `Almoço: ${nomeAlmoco}` : 'Monte seu cardápio', I: Icon.comida },
-    { to: '/treino', nome: 'Treino', status: 'Em breve', I: Icon.treino, off: true },
-    { to: '/estudos', nome: 'Estudos e trabalho', status: 'Em breve', I: Icon.estudos, off: true },
-    { to: '/financas', nome: 'Finanças', status: 'Em breve', I: Icon.grana, off: true },
+    { to: '/treino', nome: 'Treino', status: treinoStatus, I: Icon.treino },
+    { to: '/estudos', nome: 'Estudos e trabalho', status: prox ? `${prox.titulo}${prox.prazo ? ` · ${prox.prazo === hoje ? 'hoje' : prox.prazo.slice(8) + '/' + prox.prazo.slice(5, 7)}` : ''}` : 'Tudo em dia', I: Icon.estudos },
+    { to: '/financas', nome: 'Finanças', status: ts.items.length ? `Balanço do mês ${brl0(balanco)}` : 'Comece cadastrando uma conta', I: Icon.grana },
+    { to: '/retrospectiva', nome: 'Retrospectiva', status: 'Seu mês em resumo', I: Icon.star },
     { to: '/temas', nome: 'Sua vibe', status: 'Cores do app', I: Icon.palette }
   ]
 
@@ -55,6 +67,8 @@ export default function Home() {
         <Link to="/temas" className="icon-btn" aria-label="Escolher tema">{Icon.palette()}</Link>
       </div>
 
+      <div className="split">
+      <div>
       {proximo ? (
         <Link to="/agenda" style={{ background: 'var(--c2)', borderRadius: 22, padding: 16, display: 'flex', gap: 14, alignItems: 'center' }}>
           <span style={{ width: 60, height: 60, borderRadius: 16, background: 'var(--bg)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
@@ -75,15 +89,17 @@ export default function Home() {
       )}
 
       <h2 className="h2">Seus espaços</h2>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 10 }}>
+      <div className="tiles">
         {tiles.map((t) => (
-          <Link key={t.to} to={t.to} className="card" style={{ padding: 14, minHeight: 112, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 10, opacity: t.off ? 0.7 : 1 }}>
+          <Link key={t.to} to={t.to} className="card" style={{ padding: 14, minHeight: 112, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 10 }}>
             <span style={{ width: 40, height: 40, borderRadius: 13, background: 'var(--soft)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{t.I()}</span>
             <span><b style={{ display: 'block', fontSize: 15 }}>{t.nome}</b><span className="muted" style={{ fontSize: 12 }}>{t.status}</span></span>
           </Link>
         ))}
       </div>
 
+      </div>
+      <div>
       <div className="card" style={{ padding: '10px 16px' }}>
         <div className="between" style={{ padding: '6px 0' }}>
           <h2 className="h2" style={{ fontSize: 16 }}>Pra hoje</h2>
@@ -108,7 +124,9 @@ export default function Home() {
         </div>
       </div>
 
-      <button className="btn ghost sm" style={{ alignSelf: 'center' }} onClick={signOut}>{Icon.logout()} Sair</button>
+      </div>
+      </div>
+      <button className="btn ghost sm only-mobile" style={{ alignSelf: 'center' }} onClick={signOut}>{Icon.logout()} Sair</button>
     </div>
   )
 }

@@ -1,5 +1,6 @@
 -- Organizador · banco de dados
--- Cole tudo isto no Supabase > SQL Editor > New query e clique em Run (uma vez só).
+-- Cole tudo isto no Supabase > SQL Editor > New query e clique em Run.
+-- Pode rodar de novo sempre que o app ganhar módulos novos: nada que já existe é apagado.
 -- Cada pessoa só consegue ver e mexer nos próprios dados (Row Level Security).
 
 create table if not exists public.profiles (
@@ -86,6 +87,124 @@ do $$
 declare t text;
 begin
   foreach t in array array['events','recipes','meal_plan','shopping_items','tasks'] loop
+    execute format('drop policy if exists "dados próprios" on public.%I', t);
+    execute format('create policy "dados próprios" on public.%I for all using (user_id = auth.uid()) with check (user_id = auth.uid())', t);
+    execute format('create index if not exists %I on public.%I (user_id)', t || '_user_idx', t);
+  end loop;
+end $$;
+
+-- ===================== v2: Treino, Estudos e trabalho, Finanças =====================
+alter table public.profiles add column if not exists prefs jsonb not null default '{}';
+
+create table if not exists public.workout_templates (
+  id text primary key,
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  nome text not null default '',
+  foco text not null default '',
+  ordem int not null default 0,
+  aquecimento text not null default '',
+  exercicios jsonb not null default '[]',
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.workout_sessions (
+  id text primary key,
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  data date not null,
+  template_id text,
+  sets jsonb not null default '{}',
+  concluido boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.activities (
+  id text primary key,
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  data date not null,
+  tipo text not null,
+  minutos int not null default 0,
+  nota text,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.work_areas (
+  id text primary key,
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  tipo text not null,
+  nome text not null,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.work_items (
+  id text primary key,
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  tipo text not null,
+  area_id text,
+  titulo text not null default '',
+  prazo date,
+  feito boolean not null default false,
+  prioridade boolean not null default false,
+  nota text,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.accounts (
+  id text primary key,
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  nome text not null,
+  cor text not null default '#8A05BE',
+  saldo_inicial double precision not null default 0,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.transactions (
+  id text primary key,
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  data date not null,
+  tipo text not null,
+  valor double precision not null,
+  descricao text not null default '',
+  categoria text not null default 'Outros',
+  conta_id text,
+  cartao_id text,
+  pago boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.budgets (
+  id text primary key,
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  categoria text not null,
+  limite double precision not null default 0,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.cards (
+  id text primary key,
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  nome text not null,
+  cor text not null default '#8A05BE',
+  limite double precision not null default 0,
+  fechamento int not null default 1,
+  vencimento int not null default 10,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.goals (
+  id text primary key,
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  nome text not null,
+  meta double precision not null default 0,
+  guardado double precision not null default 0,
+  cor text not null default '#DCE5CF',
+  created_at timestamptz not null default now()
+);
+
+do $$
+declare t text;
+begin
+  foreach t in array array['workout_templates','workout_sessions','activities','work_areas','work_items','accounts','transactions','budgets','cards','goals'] loop
+    execute format('alter table public.%I enable row level security', t);
     execute format('drop policy if exists "dados próprios" on public.%I', t);
     execute format('create policy "dados próprios" on public.%I for all using (user_id = auth.uid()) with check (user_id = auth.uid())', t);
     execute format('create index if not exists %I on public.%I (user_id)', t || '_user_idx', t);

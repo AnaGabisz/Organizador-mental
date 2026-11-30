@@ -10,9 +10,14 @@ Funciona no navegador e instala no celular como app (PWA).
 - **Sua vibe:** 14 temas de cor (Matcha, Cherry Latte, Vibe Itália…). O tema escolhido pinta o app inteiro e fica salvo na conta.
 - **Agenda:** semana, linha do tempo do dia, criar, editar e apagar compromissos com categoria, tipo de treino e cor livre do catálogo.
 - **Alimentação:** perfil alimentar, receitas editáveis com porções ajustáveis, cardápio da semana, plano do dia de preparo (que vai pra agenda) e lista de mercado gerada do cardápio.
+- **Treino:** divisão A/B/C/D editável, registro de carga e reps por série com a "última vez", atividades (pilates, yoga…) e evolução com calendário, meta semanal e exercícios que subiram ou estão parados. Treinos marcados na Agenda aparecem aqui.
+- **Estudos e trabalho:** prazos e tarefas com status (hoje, amanhã, atrasado), matérias e projetos, e botão pra reservar tempo na agenda.
+- **Finanças:** contas com saldo, transações (única, fixa ou parcelada), orçamento por categoria, faturas de cartão e caixinhas.
+- **Retrospectiva:** o resumo do mês de todos os módulos.
+- Responsivo: celular, tablet e notebook (menu lateral em telas maiores).
 - Tudo salva sozinho.
 
-Treino, Estudos e Finanças entram na próxima versão (o desenho já está no protótipo).
+> **Atualizando de uma versão anterior?** Rode o `supabase/schema.sql` de novo no SQL Editor. Ele só cria o que falta e não apaga nada.
 
 ## Como colocar no ar (uma vez)
 
@@ -56,6 +61,5 @@ Sem as chaves, o app abre em **modo demonstração**: funciona igual, mas os dad
 
 ## Próximos passos
 
-- Módulos Treino, Estudos e trabalho, Finanças e Retrospectiva
 - Sincronizar com o Google Agenda
-- Compromisso de treino aparecer automaticamente no módulo de Treino
+- Salvar a retrospectiva como imagem

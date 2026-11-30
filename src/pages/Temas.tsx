@@ -26,7 +26,7 @@ export default function Temas() {
       </div>
 
       <h2 className="h2">Paletas</h2>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 10 }}>
+      <div className="tiles" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))' }}>
         {THEMES.map((t, i) => (
           <button key={t.nome} type="button" aria-pressed={i === sel} onClick={() => updateProfile({ tema: i })}
             style={{ textAlign: 'left', borderRadius: 18, padding: 12, background: '#fff', border: `2px solid ${i === sel ? t.acc : 'transparent'}`, display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -42,7 +42,7 @@ export default function Temas() {
         <h2 className="h2">Cores livres</h2>
         <div className="muted" style={{ fontSize: 12.5, marginTop: 2 }}>Estas ficam disponíveis pra pintar cada compromisso, em qualquer tema.</div>
       </div>
-      <div className="card" style={{ padding: 14, display: 'grid', gridTemplateColumns: 'repeat(8, minmax(0,1fr))', gap: 8 }}>
+      <div className="card" style={{ padding: 14, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(30px, 1fr))', gap: 8 }}>
         {CATALOGO.map((c) => <span key={c} style={{ aspectRatio: '1', borderRadius: '50%', background: c, boxShadow: 'inset 0 0 0 1px rgba(0,0,0,.08)' }} />)}
       </div>
     </div>

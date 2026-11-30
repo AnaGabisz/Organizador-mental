@@ -26,7 +26,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 
-.app { max-width: 480px; margin: 0 auto; min-height: 100dvh; position: relative; }
+.app { min-height: 100dvh; position: relative; }
+.main { min-height: 100dvh; }
 .page { padding: calc(env(safe-area-inset-top) + 28px) 20px calc(var(--nav-h) + env(safe-area-inset-bottom) + 28px); display: flex; flex-direction: column; gap: 14px; }
 .sub { font-size: 13px; color: var(--mut); font-weight: 500; }
 .h1 { font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; margin: 2px 0 0; }
@@ -82,7 +83,7 @@ textarea.input { padding: 12px 14px; min-height: 80px; resize: vertical; line-he
 .sheet { width: 100%; max-width: 480px; max-height: 92dvh; overflow-y: auto; background: #fff; border-radius: 26px 26px 0 0; padding: 12px 20px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; }
 .sheet .grip { align-self: center; width: 40px; height: 5px; border-radius: 3px; background: var(--line); }
 
-.fab { position: fixed; right: max(20px, calc(50vw - 220px)); bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px); z-index: 25; box-shadow: 0 6px 18px rgba(0, 0, 0, .18); }
+.fab { position: fixed; right: 20px; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px); z-index: 25; box-shadow: 0 6px 18px rgba(0, 0, 0, .18); }
 
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 84px); z-index: 50; background: var(--ink); color: #fff; padding: 12px 16px; border-radius: 16px; font-size: 13px; display: flex; gap: 12px; align-items: center; max-width: calc(100% - 40px); box-shadow: 0 6px 18px rgba(0,0,0,.18); }
 .toast a, .toast button { color: var(--c2); font-weight: 700; background: none; border: 0; padding: 0; white-space: nowrap; }
@@ -94,3 +95,43 @@ textarea.input { padding: 12px 14px; min-height: 80px; resize: vertical; line-he
 
 .empty { text-align: center; color: var(--mut); font-size: 14px; padding: 24px 12px; }
 .center-screen { min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; padding: 32px 24px; gap: 14px; max-width: 420px; margin: 0 auto; }
+
+/* ---------- grades que se adaptam ---------- */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.masonry { columns: 2 150px; column-gap: 10px; }
+.masonry > * { break-inside: avoid; margin-bottom: 10px; display: flex; width: 100%; }
+.split { display: grid; gap: 14px; }
+.split > * { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.cols2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.cols3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.cols4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+
+/* ---------- menu lateral (tablet e notebook) ---------- */
+.side { display: none; }
+.side .brand { display: none; }
+@media (min-width: 768px) {
+  :root { --nav-h: 0px; }
+  .only-mobile { display: none !important; }
+  .nav { display: none; }
+  .side { display: flex; flex-direction: column; align-items: center; gap: 4px; position: fixed; top: 0; bottom: 0; left: 0; width: 88px; padding: 24px 10px; background: #fff; border-right: 1px solid var(--line); z-index: 20; overflow-y: auto; }
+  .side a, .side button { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; padding: 8px 4px; border-radius: 14px; font-size: 10.5px; font-weight: 600; color: var(--mut); background: none; border: 0; }
+  .side a.active { color: var(--ink); background: var(--soft); }
+  .side .spacer { flex: 1; }
+  .main { margin-left: 88px; }
+  .page { max-width: 860px; margin: 0 auto; padding: 40px 32px 48px; }
+  .fab { right: 32px; bottom: 28px; }
+  .toast { bottom: 32px; }
+  .sheet-bg { align-items: center; padding: 24px; }
+  .sheet { border-radius: 26px; max-height: 88dvh; max-width: 540px; padding-bottom: 24px; }
+  .sheet .grip { display: none; }
+  .masonry { columns: 3 170px; }
+}
+@media (min-width: 1100px) {
+  .side { width: 240px; align-items: stretch; padding: 28px 16px; }
+  .side .brand { display: block; font-size: 20px; font-weight: 800; letter-spacing: -.02em; padding: 0 12px 18px; color: var(--ink); }
+  .side a, .side button { flex-direction: row; gap: 12px; font-size: 14px; padding: 11px 12px; }
+  .main { margin-left: 240px; }
+  .page { max-width: 1080px; padding: 44px 48px 56px; }
+  .split { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; }
+  .masonry { columns: 4 180px; }
+}

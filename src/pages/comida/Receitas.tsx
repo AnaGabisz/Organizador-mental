@@ -45,10 +45,7 @@ export default function Receitas() {
         </Link>
       )}
       {recipes.loaded && vis.length === 0 && <div className="empty">Nenhuma receita por aqui ainda.</div>}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 10, alignItems: 'start' }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>{vis.filter((_, i) => i % 2 === 0).map(card)}</div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>{vis.filter((_, i) => i % 2 === 1).map(card)}</div>
-      </div>
+      <div className="masonry">{vis.map(card)}</div>
       <button className="btn dashed" onClick={nova}>{Icon.plus()} Nova receita</button>
     </div>
   )

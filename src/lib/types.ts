@@ -74,6 +74,7 @@ export type Profile = {
   nome: string
   tema: number
   perfil_alimentar: PerfilAlimentar | null
+  prefs?: Prefs | null
 }
 
 export const PERFIL_PADRAO: PerfilAlimentar = {
@@ -91,4 +92,29 @@ export const PERFIL_PADRAO: PerfilAlimentar = {
   macros: false
 }
 
-export type TableName = 'events' | 'recipes' | 'meal_plan' | 'shopping_items' | 'tasks'
+export type TableName =
+  | 'events' | 'recipes' | 'meal_plan' | 'shopping_items' | 'tasks'
+  | 'workout_templates' | 'workout_sessions' | 'activities'
+  | 'work_areas' | 'work_items'
+  | 'accounts' | 'transactions' | 'budgets' | 'cards' | 'goals'
+
+// ---------- Treino ----------
+export type Exercicio = { nome: string; series: number; reps: string; descanso: string; nota: string }
+export type WorkoutTemplate = { id: string; nome: string; foco: string; ordem: number; aquecimento: string; exercicios: Exercicio[] }
+export type SetLog = { kg: number | null; reps: number | null; feito: boolean }
+export type WorkoutSession = { id: string; data: string; template_id: string; sets: Record<string, SetLog[]>; concluido: boolean }
+export type Activity = { id: string; data: string; tipo: string; minutos: number; nota: string | null }
+
+// ---------- Estudos e trabalho ----------
+export type Frente = 'faculdade' | 'trabalho'
+export type WorkArea = { id: string; tipo: Frente; nome: string }
+export type WorkItem = { id: string; tipo: Frente; area_id: string | null; titulo: string; prazo: string | null; feito: boolean; prioridade: boolean; nota: string | null }
+
+// ---------- Finanças ----------
+export type Account = { id: string; nome: string; cor: string; saldo_inicial: number }
+export type Transaction = { id: string; data: string; tipo: 'entrada' | 'despesa'; valor: number; descricao: string; categoria: string; conta_id: string | null; cartao_id: string | null; pago: boolean }
+export type Budget = { id: string; categoria: string; limite: number }
+export type CreditCard = { id: string; nome: string; cor: string; limite: number; fechamento: number; vencimento: number }
+export type Goal = { id: string; nome: string; meta: number; guardado: number; cor: string }
+
+export type Prefs = { metaTreinos?: number }

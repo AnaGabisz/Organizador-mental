@@ -48,6 +48,24 @@ export function BottomNav() {
   )
 }
 
+export function SideNav({ onSignOut }: { onSignOut: () => void }) {
+  return (
+    <aside className="side" aria-label="Menu principal">
+      <span className="brand">Organizador</span>
+      {NAV.map(([to, label, I]) => (
+        <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}>
+          {I()}
+          {label === 'Grana' ? 'Finanças' : label}
+        </NavLink>
+      ))}
+      <NavLink to="/retrospectiva" className={({ isActive }) => (isActive ? 'active' : '')}>{Icon.star()}Retrospectiva</NavLink>
+      <span className="spacer" />
+      <NavLink to="/temas" className={({ isActive }) => (isActive ? 'active' : '')}>{Icon.palette()}Sua vibe</NavLink>
+      <button type="button" onClick={onSignOut}>{Icon.logout()}Sair</button>
+    </aside>
+  )
+}
+
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   useEffect(() => {
     if (!open) return

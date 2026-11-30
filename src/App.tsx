@@ -1,11 +1,19 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
-import { BottomNav, ErrorBar } from './components/ui'
+import { BottomNav, ErrorBar, SideNav } from './components/ui'
 import { useAuth } from './lib/auth'
 import Login from './pages/Login'
 import Home from './pages/Home'
 import Temas from './pages/Temas'
 import Agenda from './pages/Agenda'
-import EmBreve from './pages/EmBreve'
+import Treino from './pages/treino/Treino'
+import Atividades from './pages/treino/Atividades'
+import Evolucao from './pages/treino/Evolucao'
+import Estudos from './pages/Estudos'
+import Visao from './pages/financas/Visao'
+import Transacoes from './pages/financas/Transacoes'
+import Orcamento from './pages/financas/Orcamento'
+import Cartoes from './pages/financas/Cartoes'
+import Retrospectiva from './pages/Retrospectiva'
 import Cardapio from './pages/comida/Cardapio'
 import Receitas from './pages/comida/Receitas'
 import ReceitaDetalhe from './pages/comida/ReceitaDetalhe'
@@ -14,12 +22,14 @@ import Mercado from './pages/comida/Mercado'
 import PerfilAlimentar from './pages/comida/PerfilAlimentar'
 
 export default function App() {
-  const { ready, userId } = useAuth()
+  const { ready, userId, signOut } = useAuth()
   if (!ready) return <div className="center-screen"><p className="muted">Carregando…</p></div>
   if (!userId) return <Login />
   return (
     <div className="app">
       <ErrorBar />
+      <SideNav onSignOut={signOut} />
+      <main className="main">
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/temas" element={<Temas />} />
@@ -30,11 +40,18 @@ export default function App() {
         <Route path="/comida/preparo" element={<Preparo />} />
         <Route path="/comida/mercado" element={<Mercado />} />
         <Route path="/comida/perfil" element={<PerfilAlimentar />} />
-        <Route path="/treino" element={<EmBreve nome="Treino" />} />
-        <Route path="/estudos" element={<EmBreve nome="Estudos e trabalho" />} />
-        <Route path="/financas" element={<EmBreve nome="Finanças" />} />
+        <Route path="/treino" element={<Treino />} />
+        <Route path="/treino/atividades" element={<Atividades />} />
+        <Route path="/treino/evolucao" element={<Evolucao />} />
+        <Route path="/estudos" element={<Estudos />} />
+        <Route path="/financas" element={<Visao />} />
+        <Route path="/financas/transacoes" element={<Transacoes />} />
+        <Route path="/financas/orcamento" element={<Orcamento />} />
+        <Route path="/financas/cartoes" element={<Cartoes />} />
+        <Route path="/retrospectiva" element={<Retrospectiva />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </main>
       <BottomNav />
     </div>
   )
