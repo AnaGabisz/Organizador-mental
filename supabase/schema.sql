@@ -210,3 +210,26 @@ begin
     execute format('create index if not exists %I on public.%I (user_id)', t || '_user_idx', t);
   end loop;
 end $$;
+
+-- ===================== v3: notificações =====================
+create table if not exists public.push_subscriptions (
+  id text primary key,
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  endpoint text not null,
+  p256dh text not null,
+  auth text not null,
+  aparelho text,
+  created_at timestamptz not null default now()
+);
+alter table public.push_subscriptions enable row level security;
+drop policy if exists "dados próprios" on public.push_subscriptions;
+create policy "dados próprios" on public.push_subscriptions for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- registro dos lembretes já enviados (só o servidor usa)
+create table if not exists public.notifications_sent (
+  user_id uuid not null references auth.users on delete cascade,
+  ref text not null,
+  sent_at timestamptz not null default now(),
+  primary key (user_id, ref)
+);
+alter table public.notifications_sent enable row level security;

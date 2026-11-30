@@ -14,6 +14,7 @@ import Transacoes from './pages/financas/Transacoes'
 import Orcamento from './pages/financas/Orcamento'
 import Cartoes from './pages/financas/Cartoes'
 import Retrospectiva from './pages/Retrospectiva'
+import Notificacoes from './pages/Notificacoes'
 import Cardapio from './pages/comida/Cardapio'
 import Receitas from './pages/comida/Receitas'
 import ReceitaDetalhe from './pages/comida/ReceitaDetalhe'
@@ -49,6 +50,7 @@ export default function App() {
         <Route path="/financas/orcamento" element={<Orcamento />} />
         <Route path="/financas/cartoes" element={<Cartoes />} />
         <Route path="/retrospectiva" element={<Retrospectiva />} />
+        <Route path="/notificacoes" element={<Notificacoes />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       </main>

@@ -14,6 +14,7 @@ Funciona no navegador e instala no celular como app (PWA).
 - **Estudos e trabalho:** prazos e tarefas com status (hoje, amanhã, atrasado), matérias e projetos, e botão pra reservar tempo na agenda.
 - **Finanças:** contas com saldo, transações (única, fixa ou parcelada), orçamento por categoria, faturas de cartão e caixinhas.
 - **Retrospectiva:** o resumo do mês de todos os módulos.
+- **Notificações:** lembretes antes de compromissos, treinos e refeições, mesmo com o app fechado (antecedência e categorias configuráveis).
 - Responsivo: celular, tablet e notebook (menu lateral em telas maiores).
 - Tudo salva sozinho.
 
@@ -41,6 +42,14 @@ Funciona no navegador e instala no celular como app (PWA).
 - **Android:** abra no Chrome › menu ⋮ › **Instalar app**.
 
 Pra compartilhar com amigas é só mandar o link: cada uma cria a própria conta.
+
+### 4. Notificações (opcional, uma vez)
+1. Rode o `supabase/schema.sql` de novo (cria as tabelas de notificação).
+2. **Edge Functions › Deploy a new function › Via Editor**, nome `lembretes`. Cole o conteúdo de `supabase/functions/lembretes/index.ts` e clique em **Deploy**.
+3. Nos detalhes da função, desligue **Verify JWT / Enforce JWT verification** (a função se protege com o `CRON_SECRET`).
+4. **Edge Functions › Secrets**: crie `VAPID_PRIVATE_JWK` e `CRON_SECRET` (valores no arquivo de segredos que não vai pro GitHub).
+5. No **SQL Editor**, rode `supabase/notificacoes.sql` trocando `COLE_O_CRON_SECRET_AQUI` pelo seu `CRON_SECRET`.
+6. No app: **Notificações › Ativar notificações › Enviar teste**. No iPhone, só funciona com o app instalado na Tela de Início (iOS 16.4+).
 
 ## Rodar no computador
 

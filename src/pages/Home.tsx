@@ -67,7 +67,10 @@ export default function Home() {
           <div className="sub">{dataLonga(new Date())}</div>
           <h1 className="h1" style={{ fontSize: 32 }}>{saudacao()}, {profile?.nome ?? 'você'}</h1>
         </div>
-        <Link to="/temas" className="icon-btn" aria-label="Escolher tema">{Icon.palette()}</Link>
+        <span className="row" style={{ gap: 8 }}>
+          <Link to="/notificacoes" className="icon-btn" aria-label="Notificações">{Icon.bell()}</Link>
+          <Link to="/temas" className="icon-btn" aria-label="Escolher tema">{Icon.palette()}</Link>
+        </span>
       </div>
 
       <div className="split">

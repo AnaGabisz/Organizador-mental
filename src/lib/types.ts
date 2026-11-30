@@ -103,6 +103,7 @@ export type TableName =
   | 'workout_templates' | 'workout_sessions' | 'activities'
   | 'work_areas' | 'work_items'
   | 'accounts' | 'transactions' | 'budgets' | 'cards' | 'goals'
+  | 'push_subscriptions'
 
 // ---------- Treino ----------
 export type Exercicio = { nome: string; series: number; reps: string; descanso: string; nota: string }
@@ -123,4 +124,6 @@ export type Budget = { id: string; categoria: string; limite: number }
 export type CreditCard = { id: string; nome: string; cor: string; limite: number; fechamento: number; vencimento: number }
 export type Goal = { id: string; nome: string; meta: number; guardado: number; cor: string }
 
-export type Prefs = { metaTreinos?: number }
+export type NotifPrefs = { ativo: boolean; antecedencia: number; categorias: string[] }
+export const NOTIF_PADRAO: NotifPrefs = { ativo: true, antecedencia: 15, categorias: ['trabalho', 'treino', 'faculdade', 'pessoal', 'refeicoes'] }
+export type Prefs = { metaTreinos?: number; notif?: NotifPrefs; fuso?: string }
