@@ -45,6 +45,23 @@ export default function PerfilAlimentar() {
       {card(SINGLE[5][0], undefined, <Chips options={SINGLE[5][2]} value={p.dieta} onChange={(v) => set({ dieta: v })} />)}
       {MULTI.slice(1).map(([t, k, opts, h]) => card(t, h, <MultiChips options={opts} value={p[k] as string[]} onChange={(v) => set({ [k]: v } as Partial<PA>)} />))}
       {SINGLE.slice(6).map(([t, k, opts, h]) => card(t, h, <Chips options={opts} value={p[k] as string} onChange={(v) => set({ [k]: v } as Partial<PA>)} />))}
+      {card('Refeições na agenda', 'aparecem tracejadas', (
+        <>
+          <div className="chips">
+            <button type="button" className="chip" aria-pressed={p.refeicoesNaAgenda} onClick={() => set({ refeicoesNaAgenda: true })}>Mostrar</button>
+            <button type="button" className="chip" aria-pressed={!p.refeicoesNaAgenda} onClick={() => set({ refeicoesNaAgenda: false })}>Não mostrar</button>
+          </div>
+          {p.refeicoesNaAgenda && (
+            <div className="cols3">
+              {(['cafe', 'almoco', 'jantar'] as const).map((k) => (
+                <label key={k} className="field">{{ cafe: 'Café', almoco: 'Almoço', jantar: 'Jantar' }[k]}
+                  <input className="input" type="time" value={p.horarios[k]} onChange={(e) => e.target.value && set({ horarios: { ...p.horarios, [k]: e.target.value } })} />
+                </label>
+              ))}
+            </div>
+          )}
+        </>
+      ))}
       <button type="button" role="switch" aria-checked={p.macros} className="card pad between" onClick={() => set({ macros: !p.macros })} style={{ textAlign: 'left' }}>
         <span><b style={{ fontSize: 14 }}>Mostrar calorias e macros</b><br /><span className="muted" style={{ fontSize: 11.5 }}>Opcional. Desligado, o app não mostra números.</span></span>
         <span style={{ width: 48, height: 28, borderRadius: 14, position: 'relative', flex: 'none', background: p.macros ? 'var(--acc)' : 'var(--line)' }}>

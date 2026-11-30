@@ -7,6 +7,8 @@ import { newId } from '../lib/db'
 import { dataLonga, fmtHora, saudacao, todayIso } from '../lib/dates'
 import type { EventItem, MealPlanItem, Recipe, Task, Transaction, WorkItem, WorkoutSession, WorkoutTemplate } from '../lib/types'
 import { brl0 } from './financas/shared'
+import { refeicoesDoDia } from '../lib/feed'
+import { usePerfil } from './comida/shared'
 
 export default function Home() {
   const { profile, signOut } = useAuth()
@@ -22,7 +24,8 @@ export default function Home() {
 
   const hoje = todayIso()
   const agora = new Date().getHours() + new Date().getMinutes() / 60
-  const deHoje = events.items.filter((e) => e.data === hoje).sort((a, b) => a.inicio - b.inicio)
+  const perfil = usePerfil()
+  const deHoje = [...events.items.filter((e) => e.data === hoje), ...refeicoesDoDia(plan.items, recipes.items, perfil, hoje)].sort((a, b) => a.inicio - b.inicio)
   const proximo = deHoje.find((e) => e.inicio + e.duracao > agora)
   const depois = proximo ? deHoje.find((e) => e.inicio > proximo.inicio) : undefined
   const falta = proximo ? Math.round((proximo.inicio - agora) * 60) : 0
@@ -70,7 +73,7 @@ export default function Home() {
       <div className="split">
       <div>
       {proximo ? (
-        <Link to="/agenda" style={{ background: 'var(--c2)', borderRadius: 22, padding: 16, display: 'flex', gap: 14, alignItems: 'center' }}>
+        <Link to={proximo.link ?? '/agenda'} style={{ background: 'var(--c2)', borderRadius: 22, padding: 16, display: 'flex', gap: 14, alignItems: 'center' }}>
           <span style={{ width: 60, height: 60, borderRadius: 16, background: 'var(--bg)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
             <b style={{ fontSize: 16 }}>{fmtHora(proximo.inicio)}</b>
             <span style={{ fontSize: 10, fontWeight: 600 }}>{falta > 0 ? (falta >= 60 ? `em ${Math.floor(falta / 60)}h` : `em ${falta} min`) : 'agora'}</span>

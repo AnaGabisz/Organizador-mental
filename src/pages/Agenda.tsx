@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { refeicoesDoDia } from '../lib/feed'
+import { usePerfil } from './comida/shared'
 import { Chips, Icon, Sheet, useToast } from '../components/ui'
 import { useCollection } from '../lib/store'
 import { newId } from '../lib/db'
 import { DIAS_CURTOS, DIAS_LONGOS, MESES, addDays, fmtHora, fromIso, iso, parseHora, toTimeInput, todayIso, weekDays } from '../lib/dates'
 import { CATALOGO, textOn } from '../lib/themes'
-import type { Categoria, EventItem } from '../lib/types'
+import type { Categoria, EventItem, MealPlanItem, Recipe } from '../lib/types'
 
 const START = 6
 const END = 23
@@ -45,6 +48,10 @@ function layout(evs: EventItem[]) {
 
 export default function Agenda() {
   const events = useCollection<EventItem>('events')
+  const plan = useCollection<MealPlanItem>('meal_plan')
+  const recipes = useCollection<Recipe>('recipes')
+  const perfil = usePerfil()
+  const navigate = useNavigate()
   const [sel, setSel] = useState(todayIso())
   const [draft, setDraft] = useState<Draft | null>(null)
   const toast = useToast()
@@ -53,7 +60,7 @@ export default function Agenda() {
   const days = weekDays(selDate)
   const hoje = todayIso()
 
-  const doDia = useMemo(() => events.items.filter((e) => e.data === sel), [events.items, sel])
+  const doDia = useMemo(() => [...events.items.filter((e) => e.data === sel), ...refeicoesDoDia(plan.items, recipes.items, perfil, sel)], [events.items, plan.items, recipes.items, perfil, sel])
   const placed = layout(doDia)
   const now = new Date()
   const nowH = now.getHours() + now.getMinutes() / 60
@@ -67,6 +74,7 @@ export default function Agenda() {
 
   function open(e?: EventItem) {
     if (!e) { setDraft(blank(sel)); return }
+    if (e.link) { navigate(e.link); return }
     setDraft({ id: e.id, titulo: e.titulo, data: e.data, hora: toTimeInput(e.inicio), duracao: e.duracao, categoria: e.categoria, tipo: e.tipo_treino ?? 'Musculação', cor: e.cor, nota: e.nota ?? '' })
   }
 
@@ -114,7 +122,7 @@ export default function Agenda() {
         {days.map((d) => {
           const k = iso(d)
           const on = k === sel
-          const has = events.items.some((e) => e.data === k)
+          const has = events.items.some((e) => e.data === k) || (perfil.refeicoesNaAgenda && plan.items.some((m) => m.data === k))
           return (
             <button key={k} type="button" aria-pressed={on} aria-label={`${DIAS_LONGOS[d.getDay()]}, ${d.getDate()}`} onClick={() => setSel(k)}
               style={{ background: 'none', border: 0, padding: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, fontSize: 11, color: 'var(--mut)', fontWeight: k === hoje ? 800 : 500 }}>
@@ -151,7 +159,7 @@ export default function Agenda() {
             const short = e.duracao < 1
             return (
               <button key={e.id} type="button" onClick={() => open(e)}
-                style={{ position: 'absolute', top: (e.inicio - START) * HOUR + 1, height: h, left: `calc(54px + (100% - 58px) * ${col / n})`, width: `calc((100% - 58px) / ${n} - 4px)`, background: bg, color, border: 0, borderRadius: 10, padding: short ? '0 10px' : '5px 10px', textAlign: 'left', overflow: 'hidden', display: 'flex', flexDirection: 'column', justifyContent: short ? 'center' : 'flex-start' }}>
+                style={{ position: 'absolute', top: (e.inicio - START) * HOUR + 1, height: h, left: `calc(54px + (100% - 58px) * ${col / n})`, width: `calc((100% - 58px) / ${n} - 4px)`, background: e.link ? 'var(--bg)' : bg, color, border: e.link ? '1.5px dashed var(--line)' : 0, borderRadius: 10, padding: short ? '0 10px' : '5px 10px', textAlign: 'left', overflow: 'hidden', display: 'flex', flexDirection: 'column', justifyContent: short ? 'center' : 'flex-start' }}>
                 <span className="row" style={{ gap: 6, fontSize: 12.5, fontWeight: 700, whiteSpace: 'nowrap' }}>
                   <span className="dot" style={{ width: 7, height: 7, background: e.cor ? 'currentColor' : cat.dot }} />
                   <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.titulo}</span>

@@ -38,6 +38,21 @@ async function load(table: TableName) {
   return pending[table]
 }
 
+// Ao voltar pro app (outra aba, outro aparelho), busca de novo o que pode ter mudado.
+let lastRefresh = Date.now()
+function refreshAll() {
+  if (document.visibilityState !== 'visible' || Date.now() - lastRefresh < 10000) return
+  lastRefresh = Date.now()
+  ;(Object.keys(cache) as TableName[]).forEach((t) => {
+    const salvando = [...timers.keys()].some((k) => k.startsWith(t + ':'))
+    if (!salvando) load(t)
+  })
+}
+if (typeof window !== 'undefined') {
+  document.addEventListener('visibilitychange', refreshAll)
+  window.addEventListener('focus', refreshAll)
+}
+
 export function resetStore() {
   ;(Object.keys(cache) as TableName[]).forEach((k) => {
     delete cache[k]

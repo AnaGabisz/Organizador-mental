@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import { Icon, Sheet, useToast } from '../../components/ui'
 import { useCollection } from '../../lib/store'
 import { newId } from '../../lib/db'
-import { fmtHora, fromIso, todayIso, DIAS_CURTOS } from '../../lib/dates'
+import { fmtHora, fromIso, todayIso, DIAS_CURTOS, parseHora } from '../../lib/dates'
+import { Link as RLink } from 'react-router-dom'
 import type { EventItem, Exercicio, SetLog, WorkoutSession, WorkoutTemplate } from '../../lib/types'
 import { TreinoHeader, blankExercicio, divisaoSugerida } from './shared'
 
@@ -20,6 +21,7 @@ export default function Treino() {
   const sessHoje = sessions.items.find((s) => s.data === hoje)
   const [selId, setSelId] = useState<string | null>(null)
   const [editId, setEditId] = useState<string | null>(null)
+  const [ag, setAg] = useState<{ data: string; hora: string; dur: number } | null>(null)
 
   // sugere o próximo treino da sequência (depois do último feito)
   const sugerido = useMemo(() => {
@@ -64,6 +66,15 @@ export default function Treino() {
     if (sess) sessions.patch(sess.id, { concluido: true })
     else sessions.add({ id: newId(), data: hoje, template_id: sel.id, sets: {}, concluido: true })
     toast.show(`Treino ${sel.nome} concluído. Mandou bem!`)
+  }
+
+  function agendar() {
+    if (!ag || !sel) return
+    const titulo = `Treino ${sel.nome}${sel.foco ? ` · ${sel.foco}` : ''}`
+    events.add({ id: newId(), data: ag.data, inicio: parseHora(ag.hora) ?? 7, duracao: ag.dur, titulo, categoria: 'treino', tipo_treino: 'Musculação', cor: null, nota: null })
+    const d = fromIso(ag.data)
+    setAg(null)
+    toast.show(`${titulo} na agenda · ${DIAS_CURTOS[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1} às ${ag.hora}`, <RLink to="/agenda">Ver</RLink>)
   }
 
   // ---------- edição da divisão ----------
@@ -149,6 +160,7 @@ export default function Treino() {
                 </div>
               )
             })}
+            <button className="btn ghost" onClick={() => setAg({ data: hoje, hora: '07:00', dur: 1 })}>{Icon.agenda()} Agendar treino {sel.nome}</button>
             <button className="btn" onClick={concluir} disabled={!!sess?.concluido}>{sess?.concluido ? 'Treino concluído hoje ✓' : 'Concluir treino'}</button>
           </div>
           <div>
@@ -162,6 +174,19 @@ export default function Treino() {
           </div>
         </div>
       )}
+
+      <Sheet open={!!ag} onClose={() => setAg(null)} title={sel ? `Agendar treino ${sel.nome}` : ''}>
+        {ag && (
+          <>
+            <div className="cols2">
+              <label className="field">Dia<input className="input" type="date" value={ag.data} onChange={(e) => e.target.value && setAg({ ...ag, data: e.target.value })} /></label>
+              <label className="field">Horário<input className="input" type="time" value={ag.hora} onChange={(e) => setAg({ ...ag, hora: e.target.value })} /></label>
+            </div>
+            <div className="field">Duração<div className="chips">{[[0.75, '45 min'], [1, '1h'], [1.5, '1h30']].map(([v, l]) => <button key={v} type="button" className="chip" aria-pressed={ag.dur === v} onClick={() => setAg({ ...ag, dur: v as number })}>{l}</button>)}</div></div>
+            <button className="btn" onClick={agendar}>Colocar na agenda</button>
+          </>
+        )}
+      </Sheet>
 
       <Sheet open={!!ed} onClose={() => setEditId(null)} title={ed ? `Editar treino ${ed.nome}` : ''}>
         {ed && (

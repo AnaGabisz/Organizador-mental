@@ -7,7 +7,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico', 'favicon.png', 'apple-touch-icon.png'],
+      includeAssets: ['favicon.ico', 'sol-favicon.png', 'apple-touch-icon.png'],
       manifest: {
         name: 'Organizador',
         short_name: 'Organizador',
@@ -18,9 +18,9 @@ export default defineConfig({
         background_color: '#FFFFFF',
         theme_color: '#3D5526',
         icons: [
-          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+          { src: 'sol-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'sol-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'sol-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
         ]
       }
     })

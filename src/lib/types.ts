@@ -2,6 +2,8 @@ export type Categoria = 'trabalho' | 'treino' | 'faculdade' | 'pessoal'
 
 export type EventItem = {
   id: string
+  /** só pra itens que vêm de outros módulos (refeições): pra onde levar ao tocar */
+  link?: string
   data: string // AAAA-MM-DD
   inicio: number // horas, ex.: 10.5 = 10h30
   duracao: number // horas
@@ -67,6 +69,8 @@ export type PerfilAlimentar = {
   orcamento: string
   tmax: string
   macros: boolean
+  refeicoesNaAgenda: boolean
+  horarios: { cafe: string; almoco: string; jantar: string }
 }
 
 export type Profile = {
@@ -89,7 +93,9 @@ export const PERFIL_PADRAO: PerfilAlimentar = {
   naogosto: [],
   orcamento: 'Moderado',
   tmax: '30 min',
-  macros: false
+  macros: false,
+  refeicoesNaAgenda: true,
+  horarios: { cafe: '08:00', almoco: '12:30', jantar: '19:30' }
 }
 
 export type TableName =
