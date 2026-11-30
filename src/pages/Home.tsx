@@ -11,7 +11,8 @@ import { refeicoesDoDia } from '../lib/feed'
 import { usePerfil } from './comida/shared'
 
 export default function Home() {
-  const { profile, signOut } = useAuth()
+  const { profile, signOut, updateProfile } = useAuth()
+  const [editNome, setEditNome] = useState<string | null>(null)
   const events = useCollection<EventItem>('events')
   const tasks = useCollection<Task>('tasks')
   const plan = useCollection<MealPlanItem>('meal_plan')
@@ -65,7 +66,17 @@ export default function Home() {
       <div className="between" style={{ alignItems: 'flex-end' }}>
         <div>
           <div className="sub">{dataLonga(new Date())}</div>
-          <h1 className="h1" style={{ fontSize: 32 }}>{saudacao()}, {profile?.nome ?? 'você'}</h1>
+          {editNome === null ? (
+            <h1 className="h1 row" style={{ fontSize: 32, gap: 8, flexWrap: 'wrap' }}>
+              <span>{saudacao()}, {profile?.nome || 'você'}</span>
+              <button type="button" className="icon-btn" style={{ width: 34, height: 34, border: 0, background: 'transparent', color: 'var(--mut)' }} aria-label="Editar meu nome" onClick={() => setEditNome(profile?.nome ?? '')}>{Icon.pencil()}</button>
+            </h1>
+          ) : (
+            <form className="row" style={{ marginTop: 6 }} onSubmit={(e) => { e.preventDefault(); updateProfile({ nome: editNome.trim() || 'Você' }); setEditNome(null) }}>
+              <input className="input" autoFocus value={editNome} onChange={(e) => setEditNome(e.target.value)} aria-label="Seu nome" placeholder="Como quer ser chamada?" style={{ fontSize: 20, fontWeight: 800 }} onKeyDown={(e) => e.key === 'Escape' && setEditNome(null)} />
+              <button className="btn sm">Salvar</button>
+            </form>
+          )}
         </div>
         <span className="row" style={{ gap: 8 }}>
           <Link to="/notificacoes" className="icon-btn" aria-label="Notificações">{Icon.bell()}</Link>

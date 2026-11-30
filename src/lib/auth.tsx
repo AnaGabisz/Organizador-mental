@@ -14,6 +14,8 @@ type AuthState = {
   updateProfile: (p: Partial<Profile>) => void
   signOut: () => Promise<void>
   enterDemo: (nome: string) => Promise<void>
+  recovering: boolean
+  endRecovery: () => void
 }
 
 const Ctx = createContext<AuthState | null>(null)
@@ -34,6 +36,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [userId, setUserId] = useState<string | null>(null)
   const [email, setEmail] = useState<string | null>(null)
   const [profile, setProfile] = useState<Profile | null>(null)
+  const [recovering, setRecovering] = useState(() => typeof window !== 'undefined' && window.location.hash.includes('type=recovery'))
 
   const start = useCallback(async (id: string, mail: string | null, nome: string) => {
     if (startedFor === id) return
@@ -74,7 +77,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       const u = session?.user
-      if (event === 'SIGNED_IN' && u) start(u.id, u.email ?? null, (u.user_metadata?.nome as string) ?? '')
+      if (event === 'PASSWORD_RECOVERY') setRecovering(true)
+      if ((event === 'SIGNED_IN' || event === 'PASSWORD_RECOVERY') && u) start(u.id, u.email ?? null, (u.user_metadata?.nome as string) ?? '')
       if (event === 'SIGNED_OUT') {
         startedFor = null
         resetStore()
@@ -124,7 +128,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [start]
   )
 
-  return <Ctx.Provider value={{ ready, userId, email, profile, updateProfile, signOut, enterDemo }}>{children}</Ctx.Provider>
+  return <Ctx.Provider value={{ ready, userId, email, profile, updateProfile, signOut, enterDemo, recovering, endRecovery: () => setRecovering(false) }}>{children}</Ctx.Provider>
 }
 
 export function useAuth() {
