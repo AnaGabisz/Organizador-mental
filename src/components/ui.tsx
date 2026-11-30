@@ -52,7 +52,7 @@ export function BottomNav() {
 export function SideNav({ onSignOut }: { onSignOut: () => void }) {
   return (
     <aside className="side" aria-label="Menu principal">
-      <span className="brand">Organizador</span>
+      <span className="brand">Solaris</span>
       {NAV.map(([to, label, I]) => (
         <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}>
           {I()}

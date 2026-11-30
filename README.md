@@ -1,4 +1,4 @@
-# Organizador
+# Solaris
 
 Seu organizador pessoal: agenda, alimentação e temas de cor, tudo num app só.
 Funciona no navegador e instala no celular como app (PWA).

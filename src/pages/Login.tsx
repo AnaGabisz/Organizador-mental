@@ -39,7 +39,7 @@ export default function Login() {
   return (
     <form className="center-screen" onSubmit={submit}>
       <div>
-        <div className="sub">seu organizador</div>
+        <div className="sub">Solaris · seu organizador</div>
         <h1 className="h1" style={{ fontSize: 36 }}>Tudo num lugar só, do seu jeito.</h1>
       </div>
       {isDemo ? (

@@ -18,9 +18,9 @@ self.addEventListener('message', (e) => {
 // ---------- notificações ----------
 self.addEventListener('push', (event) => {
   let d: { title?: string; body?: string; url?: string; tag?: string } = {}
-  try { d = event.data ? event.data.json() : {} } catch { d = { title: 'Organizador', body: event.data?.text() } }
+  try { d = event.data ? event.data.json() : {} } catch { d = { title: 'Solaris', body: event.data?.text() } }
   event.waitUntil(
-    self.registration.showNotification(d.title || 'Organizador', {
+    self.registration.showNotification(d.title || 'Solaris', {
       body: d.body || '',
       icon: '/sol-192.png',
       badge: '/sol-192.png',

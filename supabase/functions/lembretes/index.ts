@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
     if (!u?.user) return json({ erro: 'não autenticado' }, 401)
     const { data: subs } = await db.from('push_subscriptions').select('*').eq('user_id', u.user.id)
     let enviados = 0
-    for (const s of subs ?? []) if (await enviar(s, { title: 'Organizador ☀️', body: 'Notificações funcionando! Você vai receber os lembretes da agenda aqui.', url: '/agenda', tag: 'teste' })) enviados++
+    for (const s of subs ?? []) if (await enviar(s, { title: 'Solaris ☀️', body: 'Notificações funcionando! Você vai receber os lembretes da agenda aqui.', url: '/agenda', tag: 'teste' })) enviados++
     return json({ enviados })
   }
 

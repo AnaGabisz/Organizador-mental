@@ -12,8 +12,8 @@ export default defineConfig({
       filename: 'sw.ts',
       includeAssets: ['favicon.ico', 'sol-favicon.png', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Organizador',
-        short_name: 'Organizador',
+        name: 'Solaris',
+        short_name: 'Solaris',
         description: 'Sua vida organizada num lugar só: agenda, alimentação e muito mais.',
         lang: 'pt-BR',
         start_url: '/',
